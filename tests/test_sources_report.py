@@ -120,3 +120,34 @@ class TestRadarSection(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNpmProvider(unittest.TestCase):
+    def test_npm_maps_fields(self):
+        payload = {"objects": [{"package": {
+            "name": "cool-pkg", "description": "does things",
+            "version": "1.2.3", "keywords": ["agent", "lint"],
+            "links": {"npm": "https://www.npmjs.com/package/cool-pkg"},
+        }}]}
+        with patch.object(novelty.sources, "fetch_json", return_value=payload):
+            out = novelty._npm("q")
+        self.assertEqual(len(out), 1)
+        item = out[0]
+        self.assertEqual(item["source"], "npm")
+        self.assertEqual(item["name"], "cool-pkg")
+        self.assertEqual(item["url"], "https://www.npmjs.com/package/cool-pkg")
+        self.assertEqual(item["meta"], "v1.2.3")
+        self.assertIn("agent lint", item["text"])
+
+    def test_npm_url_falls_back_to_homepage(self):
+        payload = {"objects": [{"package": {
+            "name": "p", "links": {"homepage": "https://p.example"},
+        }}]}
+        with patch.object(novelty.sources, "fetch_json", return_value=payload):
+            out = novelty._npm("q")
+        self.assertEqual(out[0]["url"], "https://p.example")
+
+    def test_npm_returns_empty_on_source_failure(self):
+        for exc in (sources.SourceUnavailable("x"), sources.RateLimited("x")):
+            with patch.object(novelty.sources, "fetch_json", side_effect=exc):
+                self.assertEqual(novelty._npm("q"), [])
