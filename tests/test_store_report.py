@@ -73,8 +73,8 @@ class TestStore(unittest.TestCase):
 
 class TestReport(unittest.TestCase):
     def test_build_escapes_and_marks_verdict(self):
-        from pathlib import Path
         import tempfile
+        from pathlib import Path
         out = Path(tempfile.mkdtemp()) / "r.html"
         rec = _fake_record()
         report.build(None, [rec], out)
@@ -84,8 +84,8 @@ class TestReport(unittest.TestCase):
         self.assertIn("&lt;script&gt;", text)
 
     def test_dark_theme_tokens_present(self):
-        from pathlib import Path
         import tempfile
+        from pathlib import Path
         out = Path(tempfile.mkdtemp()) / "r.html"
         report.build(None, [], out)
         text = out.read_text()
