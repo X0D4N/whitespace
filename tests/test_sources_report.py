@@ -26,19 +26,25 @@ class TestFetch(unittest.TestCase):
 
     def test_403_and_429_map_to_rate_limited(self):
         for code in (403, 429):
-            with patch("urllib.request.urlopen", side_effect=_http_error(code)):
-                with self.assertRaises(sources.RateLimited):
-                    sources.fetch("https://x.test")
+            with (
+                patch("urllib.request.urlopen", side_effect=_http_error(code)),
+                self.assertRaises(sources.RateLimited),
+            ):
+                sources.fetch("https://x.test")
 
     def test_other_http_error_maps_to_source_unavailable(self):
-        with patch("urllib.request.urlopen", side_effect=_http_error(404)):
-            with self.assertRaises(sources.SourceUnavailable):
-                sources.fetch("https://x.test")
+        with (
+            patch("urllib.request.urlopen", side_effect=_http_error(404)),
+            self.assertRaises(sources.SourceUnavailable),
+        ):
+            sources.fetch("https://x.test")
 
     def test_network_failure_maps_to_source_unavailable(self):
-        with patch("urllib.request.urlopen", side_effect=TimeoutError("slow")):
-            with self.assertRaises(sources.SourceUnavailable):
-                sources.fetch("https://x.test")
+        with (
+            patch("urllib.request.urlopen", side_effect=TimeoutError("slow")),
+            self.assertRaises(sources.SourceUnavailable),
+        ):
+            sources.fetch("https://x.test")
 
     def test_fetch_json_parses(self):
         with patch.object(sources, "fetch", return_value='{"a": 1}'):

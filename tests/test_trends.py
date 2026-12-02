@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 from whitespace import sources, trends
 
-
 GH_FIXTURE = {
     "items": [
         {
