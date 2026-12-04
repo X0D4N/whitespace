@@ -15,14 +15,7 @@ from collections import Counter
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 _STOPWORDS = frozenset(
-    """
-    a an the and or for with from that this these those are was were has have had
-    will would could should its it is to of in on at as by be been into over
-    under between through during about into out off up down new use using used
-    based via app tool tools platform system open source free best top your you
-    our we they their them then than also just can not no yes all any more most
-    how what when where which who why
-    """.split()
+    ["a", "an", "the", "and", "or", "for", "with", "from", "that", "this", "these", "those", "are", "was", "were", "has", "have", "had", "will", "would", "could", "should", "its", "it", "is", "to", "of", "in", "on", "at", "as", "by", "be", "been", "into", "over", "under", "between", "through", "during", "about", "into", "out", "off", "up", "down", "new", "use", "using", "used", "based", "via", "app", "tool", "tools", "platform", "system", "open", "source", "free", "best", "top", "your", "you", "our", "we", "they", "their", "them", "then", "than", "also", "just", "can", "not", "no", "yes", "all", "any", "more", "most", "how", "what", "when", "where", "which", "who", "why"]
 )
 
 
