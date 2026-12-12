@@ -27,5 +27,9 @@ whitespace = "whitespace.cli:main"
 Homepage = "https://github.com/X0D4N/whitespace"
 Issues = "https://github.com/X0D4N/whitespace/issues"
 
+[project.optional-dependencies]
+# What CI needs to run the suite and the lint pass. The package itself has no runtime dependencies.
+dev = ["pytest>=8", "ruff>=0.17"]
+
 [tool.setuptools.packages.find]
 include = ["whitespace*"]
