@@ -27,6 +27,13 @@ AI_KEYWORDS = (
     "genai", "generative",
 )
 
+# Whole words only. Plain substring matching on these keywords let "email", "storage",
+# "dragon", "maintainer" and "invoice" through as AI stories, which is most of the
+# reason a non-AI front page could fill the radar. A trailing "s" keeps plurals (LLMs).
+AI_KEYWORD_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(k) for k in AI_KEYWORDS) + r")s?\b", re.IGNORECASE
+)
+
 # Deterministic theme map: keyword hits -> theme label. Order matters for display.
 THEMES: list[tuple[str, tuple[str, ...]]] = [
     ("AI coding agents", ("coding agent", "code agent", "dev agent", "copilot", "cursor")),
@@ -42,8 +49,7 @@ THEMES: list[tuple[str, tuple[str, ...]]] = [
 
 
 def _ai_relevant(text: str) -> bool:
-    t = text.lower()
-    return any(k in t for k in AI_KEYWORDS)
+    return AI_KEYWORD_RE.search(text) is not None
 
 
 def _theme_of(text: str) -> list[str]:

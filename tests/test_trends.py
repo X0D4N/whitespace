@@ -59,6 +59,41 @@ PH_FIXTURE = f"""
 
 
 class TestTrends(unittest.TestCase):
+    def test_ai_relevance_needs_the_keyword_as_a_whole_word(self):
+        # Substring matching on the short keywords let these through as AI stories.
+        for title in (
+            "Email is broken and nobody cares",
+            "Storage setup for my homelab",
+            "Dragon boat racing in summer",
+            "The maintainer's guide to chains",
+            "Explain the invoice flow",
+        ):
+            self.assertFalse(trends._ai_relevant(title), title)
+
+    def test_ai_relevance_still_matches_real_titles(self):
+        for title in (
+            "RAG pipeline from scratch",
+            "Local LLMs on a laptop",
+            "AI-powered note taking",
+            "GenAI weekly roundup",
+            "Voice agents for sales",
+            "An MCP server for Postgres",
+            "Text embeddings for search",
+        ):
+            self.assertTrue(trends._ai_relevant(title), title)
+
+    def test_hn_drops_a_story_that_only_contains_a_keyword_inside_another_word(self):
+        fixture = {
+            "hits": [
+                {"title": "Email is broken and nobody cares", "url": "https://example.com/mail",
+                 "objectID": "3", "points": 400, "num_comments": 120},
+            ]
+        }
+        with patch.object(sources, "fetch_json", return_value=fixture):
+            items, status = trends.hn_trends()
+        self.assertEqual(status, "ok")
+        self.assertEqual(items, [])
+
     def test_github_parses_and_labels_themes(self):
         with patch.object(sources, "fetch_json", return_value=GH_FIXTURE):
             items, status = trends.github_trends()
