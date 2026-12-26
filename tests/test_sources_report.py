@@ -50,6 +50,30 @@ class TestFetch(unittest.TestCase):
         with patch.object(sources, "fetch", return_value='{"a": 1}'):
             self.assertEqual(sources.fetch_json("https://x.test"), {"a": 1})
 
+    def test_fetch_json_non_json_maps_to_source_unavailable(self):
+        """A bot-wall or rate-limit page is a dead source, not a crash."""
+        with (
+            patch.object(sources, "fetch", return_value="<html>blocked</html>"),
+            self.assertRaises(sources.SourceUnavailable),
+        ):
+            sources.fetch_json("https://x.test")
+
+    def test_oversized_body_is_refused(self):
+        class Huge:
+            def read(self, n=-1):
+                return b"x" * (sources.MAX_BYTES + 1)
+
+        with self.assertRaises(sources.SourceUnavailable):
+            sources._read_body(Huge(), "https://x.test")
+
+    def test_body_at_the_cap_is_read(self):
+        class AtCap:
+            def read(self, n=-1):
+                return b"y" * sources.MAX_BYTES
+
+        self.assertEqual(len(sources._read_body(AtCap(), "https://x.test")),
+                         sources.MAX_BYTES)
+
 
 class TestProviderShaping(unittest.TestCase):
     def test_github_maps_fields(self):
